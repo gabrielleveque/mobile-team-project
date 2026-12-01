@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      DATABASE_URL: sqlite:////data/habits.db
+    volumes:
+      - habit_data:/data   # keeps the database between restarts
+    restart: unless-stopped
+
+volumes:
+  habit_data:
