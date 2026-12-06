@@ -16,23 +16,19 @@ import androidx.compose.ui.unit.sp
 import com.example.habitflow.ui.theme.*
 
 @Composable
-fun ProfileScreen(name: String, count: Int, modifier: Modifier = Modifier, onSignOut: () -> Unit,
-                          onNameChange: (String) -> Unit) {
-    var showNameDialog by remember { mutableStateOf(false) }
-    var draftName by remember(name) { mutableStateOf(name) }
+fun ProfileScreen(username: String, count: Int, modifier: Modifier = Modifier, onSignOut: () -> Unit) {
     Column(modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(17.dp)) {
         Text("Profile", fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
             Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(62.dp).clip(CircleShape).background(PaleGreen), contentAlignment = Alignment.Center) {
-                    Text(name.take(1).uppercase(), color = Green, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                    Text(username.take(1).uppercase(), color = Green, fontSize = 30.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(15.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(name, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text(username, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     Text("HabitFlow member", color = Muted, fontSize = 12.sp)
                 }
-                TextButton(onClick = { draftName = name; showNameDialog = true }) { Text("Edit") }
             }
         }
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
@@ -50,11 +46,5 @@ fun ProfileScreen(name: String, count: Int, modifier: Modifier = Modifier, onSig
         OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp)) {
             Text("Sign out of demo")
         }
-    }
-    if (showNameDialog) {
-        AlertDialog(onDismissRequest = { showNameDialog = false }, title = { Text("Edit display name") },
-            text = { OutlinedTextField(value = draftName, onValueChange = { draftName = it }, singleLine = true, label = { Text("Name") }) },
-            confirmButton = { TextButton(onClick = { if (draftName.isNotBlank()) onNameChange(draftName.trim()); showNameDialog = false }) { Text("Save") } },
-            dismissButton = { TextButton(onClick = { showNameDialog = false }) { Text("Cancel") } })
     }
 }

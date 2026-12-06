@@ -12,12 +12,12 @@ The source lives in `app/src/main/java/com/example/habitflow/MainActivity.kt` (m
 
 ## Working in this prototype
 
-- Login/register **demo interface** (enters app locally, no real auth)
+- Login/register **demo interface** with the backend rules (username 3–50 chars, password 6–72 chars), no real auth yet
 - Home screen with progress summary
 - Mark/unmark today's habits
 - Add, edit and delete habits (in memory)
 - View habit streaks, 7-day completion bars and consistency percentage
-- Edit profile display name and sign out of demo
+- Profile shows the username, sign out of demo
 - Material 3 navigation and theme
 
 ## Not implemented yet

@@ -26,10 +26,10 @@ fun HabitsScreen(habits: List<Habit>, modifier: Modifier = Modifier,
         }
         if (habits.isEmpty()) item { EmptyState("Nothing here yet", "Tap + to add a new habit.") }
         items(habits, key = { it.id }) { habit ->
-            HabitRow(habit, dateKey() in habit.completedDates, onClick = { onToggle(habit.id) }, actions = {
+            HabitRow(habit, dateKey() in habit.completedDates, onClick = { onToggle(habit.id) }, showCreatedAt = true, actions = {
                 TextButton(onClick = { onEdit(habit) }, contentPadding = PaddingValues(horizontal = 5.dp)) { Text("Edit", fontSize = 12.sp) }
                 TextButton(onClick = { onDelete(habit) }, contentPadding = PaddingValues(horizontal = 5.dp)) {
-                    Text("Delete", fontSize = 12.sp, color = Color(0xFFCD6770))
+                    Text("Delete", fontSize = 12.sp, color = ErrorRed)
                 }
             })
         }

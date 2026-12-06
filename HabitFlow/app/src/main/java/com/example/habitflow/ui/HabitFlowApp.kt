@@ -16,7 +16,7 @@ import com.example.habitflow.ui.theme.*
 @Composable
 fun HabitFlowApp() {
     var isLoggedIn by remember { mutableStateOf(false) }
-    var displayName by remember { mutableStateOf("Alex") }
+    var username by remember { mutableStateOf("") }
     var currentTab by remember { mutableIntStateOf(0) }
     val habits = remember { mutableStateListOf<Habit>().apply { addAll(sampleHabits()) } }
     var editing by remember { mutableStateOf<Habit?>(null) }
@@ -35,7 +35,7 @@ fun HabitFlowApp() {
 
     if (!isLoggedIn) {
         LoginScreen(onContinue = { name ->
-            displayName = name.ifBlank { "Alex" }
+            username = name
             isLoggedIn = true
         })
         return
@@ -72,7 +72,7 @@ fun HabitFlowApp() {
     ) { padding ->
         when (currentTab) {
             0 -> HomeScreen(
-                name = displayName, habits = habits, modifier = Modifier.padding(padding),
+                name = username, habits = habits, modifier = Modifier.padding(padding),
                 onToggle = toggleToday,
                 onSeeAll = { currentTab = 1 }
             )
@@ -83,9 +83,8 @@ fun HabitFlowApp() {
                 onToggle = toggleToday
             )
             2 -> InsightsScreen(habits, Modifier.padding(padding))
-            else -> ProfileScreen(displayName, habits.size, Modifier.padding(padding),
-                onSignOut = { isLoggedIn = false; currentTab = 0 },
-                onNameChange = { displayName = it })
+            else -> ProfileScreen(username, habits.size, Modifier.padding(padding),
+                onSignOut = { isLoggedIn = false; currentTab = 0 })
         }
     }
 
@@ -93,13 +92,15 @@ fun HabitFlowApp() {
         HabitEditorDialog(
             habit = editing,
             onDismiss = { showEditor = false },
-            onSave = { title, category, emoji, color ->
+            onSave = { name, category, description ->
                 if (editing == null) {
-                    habits.add(Habit((habits.maxOfOrNull { it.id } ?: 0) + 1, title, category, emoji, color))
+                    // Temporary id: the backend will give the real one.
+                    val newId = (habits.maxOfOrNull { it.id } ?: 0) + 1
+                    habits.add(Habit(id = newId, name = name, category = category, description = description))
                 } else {
                     val index = habits.indexOfFirst { it.id == editing!!.id }
                     if (index >= 0) habits[index] = habits[index].copy(
-                        name = title, category = category, emoji = emoji, colorIndex = color
+                        name = name, category = category, description = description
                     )
                 }
                 showEditor = false
@@ -113,7 +114,7 @@ fun HabitFlowApp() {
             text = { Text("${target.name} and its completion history will be removed from this demo.") },
             confirmButton = {
                 TextButton(onClick = { habits.removeAll { it.id == target.id }; deleteTarget = null }) {
-                    Text("Delete", color = Color(0xFFCC4752))
+                    Text("Delete", color = ErrorRed)
                 }
             },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } }

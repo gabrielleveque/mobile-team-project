@@ -75,14 +75,12 @@ fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) {
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(17.dp)) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(habit.emoji, fontSize = 23.sp)
-                        Spacer(Modifier.width(9.dp))
                         Text(habit.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         Text("$finished/7", color = Muted, fontSize = 12.sp)
                     }
                     Spacer(Modifier.height(11.dp))
                     LinearProgressIndicator(progress = { finished / 7f }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                        color = colorFor(habit.colorIndex), trackColor = Stroke)
+                        color = Green, trackColor = Stroke)
                 }
             }
         }

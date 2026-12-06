@@ -13,13 +13,23 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.habitflow.model.*
 import com.example.habitflow.ui.theme.*
 
 @Composable
-fun LoginScreen(onContinue: (String) -> Unit) {
-    var name by remember { mutableStateOf("") }
+fun LoginScreen(onContinue: (username: String) -> Unit) {
+    var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var isRegister by remember { mutableStateOf(false) }
+
+    // Register: the backend rules must be respected.
+    // Sign in: we only check that both fields are filled.
+    val canSubmit = if (isRegister) {
+        isUsernameValid(username) && isPasswordValid(password)
+    } else {
+        username.isNotEmpty() && password.isNotEmpty()
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().background(CanvasColor).padding(30.dp),
         verticalArrangement = Arrangement.Center,
@@ -34,18 +44,40 @@ fun LoginScreen(onContinue: (String) -> Unit) {
         Spacer(Modifier.height(45.dp))
         Text(if (isRegister) "Create your account" else "Welcome back", modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, fontSize = 22.sp)
         Spacer(Modifier.height(14.dp))
-        OutlinedTextField(value = name, onValueChange = { name = it },
-            label = { Text("Name or email") }, singleLine = true,
-            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp))
+        OutlinedTextField(
+            value = username,
+            onValueChange = { username = it },
+            label = { Text("Username") },
+            singleLine = true,
+            isError = isRegister && username.isNotEmpty() && !isUsernameValid(username),
+            supportingText = if (isRegister) {
+                { Text("$USERNAME_MIN to $USERNAME_MAX characters") }
+            } else null,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp)
+        )
         Spacer(Modifier.height(10.dp))
-        OutlinedTextField(value = password, onValueChange = { password = it },
-            label = { Text("Password") }, singleLine = true,
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text("Password") },
+            singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp))
+            isError = isRegister && password.isNotEmpty() && !isPasswordValid(password),
+            supportingText = if (isRegister) {
+                { Text("$PASSWORD_MIN to $PASSWORD_MAX characters") }
+            } else null,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp)
+        )
         Spacer(Modifier.height(20.dp))
-        Button(onClick = { onContinue(name.substringBefore("@").ifBlank { "Alex" }) },
-            modifier = Modifier.fillMaxWidth().height(55.dp), shape = RoundedCornerShape(15.dp)) {
-            Text(if (isRegister) "Create demo account" else "Enter HabitFlow demo", fontWeight = FontWeight.Bold)
+        Button(
+            onClick = { onContinue(username) },
+            enabled = canSubmit,
+            modifier = Modifier.fillMaxWidth().height(55.dp),
+            shape = RoundedCornerShape(15.dp)
+        ) {
+            Text(if (isRegister) "Create account" else "Sign in", fontWeight = FontWeight.Bold)
         }
         TextButton(onClick = { isRegister = !isRegister }) {
             Text(if (isRegister) "Already have an account? Sign in" else "New here? Create an account")
