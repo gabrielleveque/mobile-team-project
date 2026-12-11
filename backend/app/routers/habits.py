@@ -104,6 +104,7 @@ def create_habit(
         user_id=user.id,
         name=data.name,
         description=data.description,
+        category=data.category,
     )
 
     db.add(habit)
