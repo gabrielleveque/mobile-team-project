@@ -52,3 +52,12 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
+// Demo helper: forwards the device's port 8000 to this computer's port 8000 (the backend),
+// so the app can always use http://127.0.0.1:8000, on the emulator and on a USB phone.
+// Runs at every build; does nothing if no device is connected.
+val adbReverse by tasks.registering(Exec::class) {
+    executable = androidComponents.sdkComponents.adb.get().asFile.absolutePath
+    args("reverse", "tcp:8000", "tcp:8000")
+    isIgnoreExitValue = true
+}
+tasks.named("preBuild") { dependsOn(adbReverse) }

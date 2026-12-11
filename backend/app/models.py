@@ -29,7 +29,7 @@ class Habit(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     name: Mapped[str] = mapped_column(String(100))
     description: Mapped[str] = mapped_column(String(500), default="")
-    category: Mapped[str] = mapped_column(String(500), default="")
+    category: Mapped[str] = mapped_column(String(50), default="Personal")
     created_at: Mapped[dt.datetime] = mapped_column(default=utcnow)
 
     user: Mapped["User"] = relationship(back_populates="habits")
