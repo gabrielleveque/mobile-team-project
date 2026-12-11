@@ -14,35 +14,39 @@ import com.example.habitflow.ui.screens.*
 import com.example.habitflow.ui.theme.*
 
 @Composable
-fun HabitFlowApp() {
-    var isLoggedIn by remember { mutableStateOf(false) }
-    var displayName by remember { mutableStateOf("Alex") }
+fun HabitFlowApp(vm: HabitFlowViewModel) {
     var currentTab by remember { mutableIntStateOf(0) }
-    val habits = remember { mutableStateListOf<Habit>().apply { addAll(sampleHabits()) } }
     var editing by remember { mutableStateOf<Habit?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<Habit?>(null) }
+    val habits = vm.habits
 
-    val toggleToday: (Int) -> Unit = { id ->
-        val index = habits.indexOfFirst { it.id == id }
-        if (index != -1) {
-            val h = habits[index]
-            val today = dateKey()
-            habits[index] = h.copy(completedDates = if (today in h.completedDates)
-                h.completedDates - today else h.completedDates + today)
-        }
+    if (!vm.isLoggedIn) {
+        LoginScreen(
+            serverUrl = vm.serverUrl,
+            onServerUrlChange = { vm.serverUrl = it },
+            loading = vm.loading,
+            error = vm.error,
+            onSubmit = { name, password, isRegister -> vm.submitAuth(name, password, isRegister) }
+        )
+        return
     }
 
-    if (!isLoggedIn) {
-        LoginScreen(onContinue = { name ->
-            displayName = name.ifBlank { "Alex" }
-            isLoggedIn = true
-        })
-        return
+    // Show backend errors as a snackbar.
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(vm.error) {
+        vm.error?.let {
+            snackbar.showSnackbar(it)
+            vm.error = null
+        }
     }
 
     Scaffold(
         containerColor = CanvasColor,
+        snackbarHost = { SnackbarHost(snackbar) },
+        topBar = {
+            if (vm.loading) LinearProgressIndicator(Modifier.fillMaxWidth().statusBarsPadding(), color = Green)
+        },
         bottomBar = {
             NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
                 listOf("⌂" to "Home", "▤" to "Habits", "▥" to "Insights", "◯" to "Profile")
@@ -72,20 +76,20 @@ fun HabitFlowApp() {
     ) { padding ->
         when (currentTab) {
             0 -> HomeScreen(
-                name = displayName, habits = habits, modifier = Modifier.padding(padding),
-                onToggle = toggleToday,
+                name = vm.username, habits = habits, modifier = Modifier.padding(padding),
+                onToggle = { vm.toggleToday(it) },
                 onSeeAll = { currentTab = 1 }
             )
             1 -> HabitsScreen(
                 habits = habits, modifier = Modifier.padding(padding),
                 onEdit = { editing = it; showEditor = true },
                 onDelete = { deleteTarget = it },
-                onToggle = toggleToday
+                onToggle = { vm.toggleToday(it) }
             )
             2 -> InsightsScreen(habits, Modifier.padding(padding))
-            else -> ProfileScreen(displayName, habits.size, Modifier.padding(padding),
-                onSignOut = { isLoggedIn = false; currentTab = 0 },
-                onNameChange = { displayName = it })
+            else -> ProfileScreen(vm.username, habits, vm.serverUrl, Modifier.padding(padding),
+                onRefresh = { vm.refresh() },
+                onSignOut = { vm.signOut(); currentTab = 0 })
         }
     }
 
@@ -93,15 +97,8 @@ fun HabitFlowApp() {
         HabitEditorDialog(
             habit = editing,
             onDismiss = { showEditor = false },
-            onSave = { title, category, emoji, color ->
-                if (editing == null) {
-                    habits.add(Habit((habits.maxOfOrNull { it.id } ?: 0) + 1, title, category, emoji, color))
-                } else {
-                    val index = habits.indexOfFirst { it.id == editing!!.id }
-                    if (index >= 0) habits[index] = habits[index].copy(
-                        name = title, category = category, emoji = emoji, colorIndex = color
-                    )
-                }
+            onSave = { name, category, description ->
+                vm.saveHabit(editing, name, category, description)
                 showEditor = false
             }
         )
@@ -110,10 +107,10 @@ fun HabitFlowApp() {
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text("Delete habit?") },
-            text = { Text("${target.name} and its completion history will be removed from this demo.") },
+            text = { Text("${target.name} and its completion history will be deleted.") },
             confirmButton = {
-                TextButton(onClick = { habits.removeAll { it.id == target.id }; deleteTarget = null }) {
-                    Text("Delete", color = Color(0xFFCC4752))
+                TextButton(onClick = { vm.deleteHabit(target); deleteTarget = null }) {
+                    Text("Delete", color = ErrorRed)
                 }
             },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } }

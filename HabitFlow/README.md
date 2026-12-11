@@ -1,36 +1,34 @@
-# HabitFlow — Kotlin Jetpack Compose frontend
+# HabitFlow — Android app (Kotlin, Jetpack Compose)
 
-This is an interactive **frontend prototype** for the HabitFlow university team project.
+Android client of the HabitFlow backend (`../backend`, FastAPI).
 
-## Set up in Android Studio
+## Run the demo
 
-1. Android Studio → **File → Open** → select this `HabitFlow_Frontend` folder.
-2. Wait for the Gradle sync to finish.
-3. Pick an emulator or a phone and press **Run ▶**.
+1. Start the backend (from `backend/`):
+   ```bash
+   docker compose up --build
+   ```
+   Check http://localhost:8000/health returns `{"status":"ok"}`.
+2. Open this `HabitFlow` folder in Android Studio and press **Run ▶**.
+3. On the login screen, tap **⚙ Server settings** (bottom) to set the backend address:
+   - Android emulator: `http://10.0.2.2:8000` (default)
+   - Real phone on the same Wi-Fi: `http://<computer IP>:8000` (macOS: `ipconfig getifaddr en0`)
+   - Real phone by USB: run `adb reverse tcp:8000 tcp:8000`, then use `http://127.0.0.1:8000`
+4. Sign in with the demo account **`test` / `test123`** (habits with streaks already filled in),
+   or create your own account. The session is kept between launches.
+   Reset the demo account: `docker compose exec api python -m app.seed` (in `backend/`).
 
-The source lives in `app/src/main/java/com/example/habitflow/MainActivity.kt` (min SDK 26, compile/target SDK 37).
+## What works
 
-## Working in this prototype
+- Register / sign in / sign out with the backend (JWT)
+- Create, edit (name, category from a fixed list, description) and delete habits
+- Check / uncheck today's habits (the phone's date is sent to the server)
+- Streaks, 7-day progress and consistency (computed from `completed_dates`)
+- Errors from the server are shown (wrong password, username taken, server unreachable)
 
-- Login/register **demo interface** (enters app locally, no real auth)
-- Home screen with progress summary
-- Mark/unmark today's habits
-- Add, edit and delete habits (in memory)
-- View habit streaks, 7-day completion bars and consistency percentage
-- Edit profile display name and sign out of demo
-- Material 3 navigation and theme
+## Code map
 
-## Not implemented yet
-
-- Firebase real account creation/login and user-specific data access
-- Room or Firestore persistence (data resets when app process restarts)
-- Notifications/reminders
-- Real account management/server validation
-
-## Core logic for future backend integration
-
-Keep the UI composables, but replace the in-memory `mutableStateListOf` with a ViewModel exposing state from a Room repository. Associate each stored habit and completion with the authenticated user's UID; ensure database access is isolated per user. Streak and weekly progress calculations are already written in Kotlin.
-
-## Notes
-
-Designed for a standard Kotlin + Jetpack Compose + Material3 Empty Activity project. No external paid API is needed for this frontend. The supplied source is not an APK.
+- `data/Api.kt`: small HTTP client (HttpURLConnection + org.json, no extra library)
+- `ui/HabitFlowViewModel.kt`: app state + calls to the backend, token kept in SharedPreferences
+- `ui/screens/*`, `ui/components/*`: Compose screens
+- `model/`: `Habit`, validation rules shared with the backend

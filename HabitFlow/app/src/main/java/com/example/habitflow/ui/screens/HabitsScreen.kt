@@ -3,6 +3,7 @@ package com.example.habitflow.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -26,14 +27,26 @@ fun HabitsScreen(habits: List<Habit>, modifier: Modifier = Modifier,
         }
         if (habits.isEmpty()) item { EmptyState("Nothing here yet", "Tap + to add a new habit.") }
         items(habits, key = { it.id }) { habit ->
-            HabitRow(habit, dateKey() in habit.completedDates, onClick = { onToggle(habit.id) }, actions = {
-                TextButton(onClick = { onEdit(habit) }, contentPadding = PaddingValues(horizontal = 5.dp)) { Text("Edit", fontSize = 12.sp) }
-                TextButton(onClick = { onDelete(habit) }, contentPadding = PaddingValues(horizontal = 5.dp)) {
-                    Text("Delete", fontSize = 12.sp, color = Color(0xFFCD6770))
-                }
+            HabitRow(habit, dateKey() in habit.completedDates, onClick = { onToggle(habit.id) }, showCreatedAt = true, actions = {
+                HabitMenu(onEdit = { onEdit(habit) }, onDelete = { onDelete(habit) })
             })
         }
         item { Text("Tap a habit card to check it off for today.", color = Muted, fontSize = 12.sp) }
         item { Spacer(Modifier.height(65.dp)) }
+    }
+}
+
+@Composable
+private fun HabitMenu(onEdit: () -> Unit, onDelete: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
+            Text("⋮", fontSize = 22.sp, color = Muted, fontWeight = FontWeight.Bold)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false },
+            shape = RoundedCornerShape(14.dp), containerColor = Color.White) {
+            DropdownMenuItem(text = { Text("✎   Edit") }, onClick = { open = false; onEdit() })
+            DropdownMenuItem(text = { Text("🗑   Delete", color = ErrorRed) }, onClick = { open = false; onDelete() })
+        }
     }
 }

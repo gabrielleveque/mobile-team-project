@@ -1,29 +1,41 @@
 package com.example.habitflow.model
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 
-val HabitEmoji = listOf("📚", "💧", "🏃", "🧘", "✍️", "🌿", "💪", "☀️")
-
+// Same fields as the backend's habit (see backend/API.md).
 data class Habit(
     val id: Int,
-    val name: String,
-    val category: String,
-    val emoji: String,
-    val colorIndex: Int,
+    val name: String,                      // 1 to 100 characters
+    val category: String,                  // one of HABIT_CATEGORIES
+    val description: String = "",          // 0 to 500 characters
+    val createdAt: LocalDateTime = LocalDateTime.now(),
+    // Days the habit was done ("2026-12-07"), sent by the backend in `completed_dates`.
     val completedDates: Set<String> = emptySet()
 )
 
-fun dateKey(date: LocalDate = LocalDate.now()) = date.toString()
-fun sampleHabits(): List<Habit> {
-    val today = LocalDate.now()
-    fun history(vararg daysAgo: Long) = daysAgo.map { today.minusDays(it).toString() }.toSet()
-    return listOf(
-        Habit(1, "Read 20 minutes", "Learning", "📚", 0, history(0, 1, 2, 3, 4)),
-        Habit(2, "Drink 8 glasses", "Health", "💧", 3, history(0, 1, 3, 4)),
-        Habit(3, "Morning workout", "Fitness", "🏃", 2, history(1, 2, 4)),
-        Habit(4, "Meditate", "Mindfulness", "🧘", 1, history(0, 2, 3))
-    )
+// Same limits as the backend, so the app never sends something it will refuse.
+const val HABIT_NAME_MAX = 100
+const val HABIT_DESCRIPTION_MAX = 500
+
+// The only categories allowed (same list as the backend: backend/app/schemas.py, Category).
+val HABIT_CATEGORIES = listOf(
+    "Personal", "Health", "Fitness", "Learning",
+    "Mindfulness", "Productivity", "Social", "Finance"
+)
+
+fun categoryEmoji(category: String) = when (category) {
+    "Health" -> "💧"
+    "Fitness" -> "💪"
+    "Learning" -> "📚"
+    "Mindfulness" -> "🧘"
+    "Productivity" -> "✅"
+    "Social" -> "💬"
+    "Finance" -> "💰"
+    else -> "✨"
 }
+
+fun dateKey(date: LocalDate = LocalDate.now()) = date.toString()
 
 fun streakFor(habit: Habit): Int {
     var day = LocalDate.now()

@@ -43,26 +43,20 @@ def to_habit_out(
     db: Session,
 ) -> schemas.HabitOut:
     """Convert a habit to its response schema."""
-    today = dt.date.today()
-
-    completed_today = (
-        db.scalar(
-            select(HabitLog.id)
-            .where(
-                HabitLog.habit_id == habit.id,
-                HabitLog.date == today,
-            )
-            .limit(1)
-        )
-        is not None
-    )
+    completed_dates = db.scalars(
+        select(HabitLog.date)
+        .where(HabitLog.habit_id == habit.id)
+        .order_by(HabitLog.date)
+    ).all()
 
     return schemas.HabitOut(
         id=habit.id,
         name=habit.name,
         description=habit.description,
+        category=habit.category,
         created_at=habit.created_at,
-        completed_today=completed_today,
+        completed_today=dt.date.today() in completed_dates,
+        completed_dates=completed_dates,
     )
 
 
@@ -79,7 +73,7 @@ def list_habits(
     habits = db.scalars(
         select(Habit)
         .where(Habit.user_id == user.id)
-        .order_by(Habit.id.desc())
+        .order_by(Habit.id)
     ).all()
 
     return [
@@ -133,7 +127,7 @@ def get_habit(
     "/{habit_id}",
     response_model=schemas.HabitOut,
     summary="Update a habit",
-    description="Update the name or description of an existing habit.",
+    description="Update the name, description or category of an existing habit.",
 )
 def update_habit(
     habit_id: int,

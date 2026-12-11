@@ -8,9 +8,6 @@ val CanvasColor = Color(0xFFF6F8F7)
 val Green = Color(0xFF18A877)
 val PaleGreen = Color(0xFFE1F5EB)
 val Stroke = Color(0xFFE8ECEB)
-val Purple = Color(0xFF8D78D6)
-val Orange = Color(0xFFF3A65C)
-val Blue = Color(0xFF5B9BD5)
-val HabitColors = listOf(Green, Purple, Orange, Blue)
-
-fun colorFor(index: Int) = HabitColors[index.coerceIn(0, HabitColors.lastIndex)]
+val ErrorRed = Color(0xFFCC4752)
+val Flame = Color(0xFFE8833A)
+val DoneTint = Color(0xFFF2FBF6)
