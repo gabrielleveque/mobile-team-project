@@ -73,7 +73,7 @@ fun HomeScreen(name: String, habits: List<Habit>, modifier: Modifier = Modifier,
         item {
             Spacer(Modifier.height(5.dp))
             Card(colors = CardDefaults.cardColors(containerColor = PaleGreen), shape = RoundedCornerShape(20.dp)) {
-                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("✨", fontSize = 29.sp)
                     Spacer(Modifier.width(12.dp))
                     Column {
